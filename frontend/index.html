@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARTO | Freshness in Every Basket</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<header>
+    <nav class="navbar">
+
+        <!-- Logo -->
+        <a href="index.html" class="logo">MARTO<span>.</span></a>
+
+        <!-- Right Side Actions -->
+        <div class="nav-actions">
+            <!-- Dark / Light Mode -->
+            <button class="theme-toggle" id="themeToggle" title="Change Theme">
+                🌙
+            </button>
+            <!-- Login / Logout -->
+             <a href="login.html" class="login-btn" id="authNavBtn">Login</a>
+
+           <!-- Menu Button -->
+            <button class="menu-toggle" id="menuToggle">
+                ☰
+            </button>
+        </div>
+
+        <!-- Dropdown Menu -->
+        <div class="nav-menu" id="navMenu">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#categories">Categories</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="offers.html">Offers</a></li>
+                <li><a href="cart.html">🛒 Cart</a></li>
+               
+
+<li>
+    <a href="#" onclick="
+        event.preventDefault();
+        const ordersUser = JSON.parse(localStorage.getItem('martoUser') || 'null');
+
+        if (ordersUser && ['customer', 'admin'].includes(ordersUser.role)) {
+            window.location.href = 'my-orders.html';
+        } else {
+            window.location.href = 'access-denied.html';
+        }
+    ">My Orders</a>
+</li>
+
+
+                <li>
+    <a href="#" onclick="
+        event.preventDefault();
+        const user = JSON.parse(localStorage.getItem('martoUser') || 'null');
+        window.location.href = user && user.role === 'admin'
+            ? 'admin.html'
+            : 'access-denied.html';
+    ">Admin</a>
+</li>
+            </ul>
+        </div>
+
+    </nav>
+</header>
+ 
+
+    
+<!-- PREMIUM HERO SECTION -->
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="hero-tag">
+            <span>━━</span> WELCOME TO MARTO <span>━━</span>
+        </div>
+
+        <h1>
+            Freshness Delivered
+            <br>
+            To Your <span>Doorstep.</span>
+        </h1>
+
+        <p>
+            Discover fresh groceries, daily essentials and
+            your favourite products at amazing prices.
+            Quality shopping starts here!
+        </p>
+
+        <div class="hero-buttons">
+            <a href="products.html" class="shop-btn">
+                🛒 Shop Now 
+            </a>
+        </div>
+
+          <!-- HERO BENEFITS -->
+<div class="benefits">
+
+    <a href="products.html" class="benefit fresh-benefit">
+        <span>🌿</span>
+        <p>100% Fresh<br>Products</p>
+    </a>
+
+    <a href="offers.html" class="benefit delivery-benefit">
+        <span>🚚</span>
+        <p>Fast<br>Delivery</p>
+    </a>
+
+    <a href="login.html" class="benefit secure-benefit">
+        <span>🛡️</span>
+        <p>Secure<br>Shopping</p>
+    </a>
+
+</div>  
+
+        </div>
+
+    </div>
+
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=900"
+             alt="Fresh vegetables and groceries">
+    </div>
+
+</section>
+
+
+    <!-- Categories -->
+    <section class="categories" id="categories">
+        <div class="section-heading">
+            <p>EXPLORE MARTO</p>
+            <h2>Shop By Category</h2>
+            <!-- CATEGORY SEARCH BAR -->
+<div class="category-search-box">
+    <input
+        type="text"
+        id="categorySearch"
+        placeholder="🔍 Search categories..."
+    >
+    <button type="button" id="categorySearchBtn">
+        Search
+    </button>
+</div>
+        </div>
+
+        <div class="category-grid">
+           <a href="products.html?category=vegetables" class="category-card">
+    <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400"
+         alt="Fresh Vegetables">
+    <h3>Vegetables</h3>
+</a>
+            <a href="products.html?category=fruits" class="category-card">
+    <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400"
+         alt="Fresh Fruits">
+    <h3>Fruits</h3>
+</a>
+            <a href="products.html?category=dairy" class="category-card">
+    <img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400"
+         alt="Fresh Dairy Products">
+    <h3>Dairy</h3>
+</a>
+            <a href="products.html?category=bakery" class="category-card">
+    <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400"
+         alt="Fresh Bakery">
+    <h3>Bakery</h3>
+</a>
+            <a href="products.html?category=beverages" class="category-card">
+    <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400"
+         alt="Fresh Beverages">
+    <h3>Beverages</h3>
+</a>
+            <a href="products.html?category=essentials" class="category-card">
+    <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400"
+         alt="Daily Essentials">
+    <h3>Daily Essentials</h3>
+</a>
+        </div>
+    </section>
+
+    <!-- Offers -->
+    <section class="offers" id="offers">
+        <h2>Fresh Deals, Just For You!</h2>
+        <p>Discover great products at amazing prices.</p>
+        <a href="offers.html" class="shop-btn">Explore Offers</a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <h2>MARTO<span>.</span></h2>
+        <p>Freshness in Every Basket.</p>
+        <p>© 2026 MARTO. All Rights Reserved.</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

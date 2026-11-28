@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARTO | Login & Sign Up</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+    <div class="auth-container" id="authContainer">
+
+        <div class="auth-form-container">
+
+            <!-- Login Form -->
+            <form class="auth-form login-form" id="loginForm">
+                <h1>Welcome Back! 💚</h1>
+                <p>Login to continue shopping with MARTO.</p>
+
+                <!-- Email Address -->
+<input type="email"
+       id="loginEmail"
+       placeholder="Email Address"
+       required>
+
+<!-- Password -->
+<div class="password-box">
+    <input type="password"
+           id="loginPassword"
+           placeholder="Password"
+           required>
+
+    <button type="button"
+            class="password-toggle"
+            onclick="togglePassword('loginPassword', this)">
+        👁️
+    </button>
+</div>
+
+             <a href="#" class="forgot-password" onclick="forgotPassword(event)">Forgot Password?</a>   
+
+                <button type="submit">Login</button>
+
+                <p class="mobile-switch">
+                    Don't have an account?
+                    <a href="#" id="showSignupMobile">Sign Up</a>
+                </p>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form class="auth-form signup-form" id="signupForm">
+                <h1>Create Account 🌿</h1>
+                <p>Join MARTO for a fresh shopping experience.</p>
+
+                <input type="text" id="signupName" name="name"
+       placeholder="Full Name" required>
+
+<input type="email" id="signupEmail" name="email"
+       placeholder="Email Address" required>
+                 
+                <div class="password-box">
+    <input type="password" id="signupPassword" name="password"
+           placeholder="Create Password" required>
+
+    <button type="button" class="password-toggle"
+            onclick="togglePassword('signupPassword', this)">
+        👁️
+    </button>
+</div>
+
+<div class="password-box">
+    <input type="password" id="confirmPassword"
+           placeholder="Confirm Password" required>
+
+    <button type="button" class="password-toggle"
+            onclick="togglePassword('confirmPassword', this)">
+        👁️
+    </button>
+</div>
+
+                <button type="submit">Create Account</button>
+
+                <p class="mobile-switch">
+                    Already have an account?
+                    <a href="#" id="showLoginMobile">Login</a>
+                </p>
+            
+            </form>
+
+            <!-- SIGNUP SUCCESS MESSAGE -->
+            <div class="signup-success" id="signupSuccess">
+
+                <div class="signup-success-icon">🎉</div>
+
+                <h2>Account Created Successfully!</h2>
+
+                <p>Welcome to MARTO! Your account is ready.</p>
+
+                <button type="button" id="goToLogin">
+                    Go to Login 💚
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Sliding Welcome Panel -->
+        <div class="auth-overlay">
+            <div class="overlay-content" id="overlayContent">
+                <h1>Hello, Friend! 👋</h1>
+                <p>New to MARTO? Create your account and enjoy fresh shopping.</p>
+                <button id="showSignup" type="button">Sign Up</button>
+            </div>
+        </div>
+
+    </div>
+
+        </div> <!-- End of auth-container -->
+
+
+    <!-- LOGIN SUCCESS SCREEN -->
+    <div class="success-screen" id="successScreen">
+
+        <div class="success-card">
+
+            <div class="success-character">🐻</div>
+
+            <h1>Login Successfully! 💚</h1>
+
+            <p>Welcome to MARTO!</p>
+
+            <p class="success-message">
+                You're all set! Let's make your shopping experience fresh and happy.
+            </p>
+
+            <a href="index.html" class="home-btn">
+                🏡 Return to Homepage
+            </a>
+
+        </div>
+
+    </div>
+
+    <script src="js/auth.js"></script>
+
+</body>
+</html>

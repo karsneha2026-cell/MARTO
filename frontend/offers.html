@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offers | MARTO</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .offers-page { padding-bottom: 50px; }
+        .offers-page .offer-section {
+            padding: 35px 6%;
+            scroll-margin-top: 30px;
+        }
+        .offers-page .offer-section h2 {
+            color: #188044;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .offers-page .offer-intro {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .offers-page .offer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+            max-width: 1100px;
+            margin: auto;
+        }
+        .offers-page .offer-product {
+            background: var(--card-bg, #fff);
+            border: 1px solid #dce9df;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,.07);
+        }
+        .offers-page .offer-product img {
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .offers-page .offer-product h3 { margin: 12px 0 8px; }
+        .offers-page .old-price {
+            color: #888;
+            text-decoration: line-through;
+            margin-right: 8px;
+        }
+        .offers-page .new-price {
+            color: #168344;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .offers-page .saving {
+            color: #168344;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .offers-page .offer-link {
+            display: inline-block;
+            background: #188044;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 7px;
+            margin-top: 10px;
+        }
+        .offers-page .offer-link:hover { background: #105d30; }
+        .offers-page .offer-banner {
+            max-width: 850px;
+            margin: 15px auto;
+            padding: 28px;
+            border-radius: 14px;
+            text-align: center;
+            background: #e8f5e9;
+            color: #174d2b;
+        }
+        .offers-page .offer-banner h3 { margin-top: 0; }
+        .offers-page .offer-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 25px 12px;
+        }
+        .offers-page .offer-nav a {
+            color: #188044;
+            border: 1px solid #188044;
+            padding: 9px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+        }
+        .offers-page .offer-nav a:hover {
+            background: #188044;
+            color: white;
+        }
+        .offers-page .offer-note {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+        @media(max-width:600px) {
+            .offers-page .offer-section { padding: 25px 4%; }
+            .offers-page .offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .offers-page .offer-product { padding: 10px; }
+            .offers-page .offer-product img { height: 125px; }
+        }
+/* Keep navigation at the upper-right */
+.offers-page header {
+    display: flex;
+    justify-content: flex-end !important;
+    align-items: center;
+    width: 100%;
+}
+
+.offers-page header nav {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end !important;
+    align-items: center;
+    margin-left: auto !important;
+}
+    </style>
+</head>
+
+<body class="offers-page">
+
+<header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="cart.html">Cart</a>
+    </nav>
+</header>
+
+<section class="offers-hero">
+    <div>
+        <h1>Fresh Deals, Better Savings! 💚</h1>
+        <p>Discover amazing offers on your everyday MARTO favourites.</p>
+        <a href="#exclusiveDeals" class="offer-link">Explore Offers 🛍️</a>
+    </div>
+</section>
+
+<section id="exclusiveDeals" class="offer-section">
+    <h2>✨ Exclusive MARTO Deals</h2>
+    <p class="offer-intro">Choose your favourite deal and start saving!</p>
+
+    <div class="offer-grid">
+        <div class="offer-product">
+            <h3>⚡ Flash Sale</h3>
+            <p>Get 20% off selected fresh vegetables.</p>
+            <a class="offer-link" href="#flashDeals">Explore Deal</a>
+        </div>
+        <div class="offer-product">
+            <h3>🥪 Combo Offers</h3>
+            <p>Save 10% when you buy our selected combo.</p>
+            <a class="offer-link" href="#comboDeals">Explore Combo</a>
+        </div>
+        <div class="offer-product">
+            <h3>🎁 Buy 1 Get 1</h3>
+            <p>Buy two eligible items and pay for one.</p>
+            <a class="offer-link" href="#bogoDeals">Explore Offer</a>
+        </div>
+        <div class="offer-product">
+            <h3>🎉 Festive Specials</h3>
+            <p>Enjoy 15% off selected festive favourites.</p>
+            <a class="offer-link" href="#festiveDeals">Explore Deals</a>
+        </div>
+        <div class="offer-product">
+            <h3>🏷️ Coupon Zone</h3>
+            <p>Get an additional 10% off with our coupon.</p>
+            <a class="offer-link" href="#couponDeals">Get Coupon</a>
+        </div>
+        <div class="offer-product">
+            <h3>🚚 Free Delivery</h3>
+            <p>Enjoy free delivery on orders above ₹499.</p>
+            <a class="offer-link" href="#deliveryDeals">Know More</a>
+        </div>
+    </div>
+</section>
+
+<nav class="offer-nav">
+    <a href="#flashDeals">⚡ Flash Sale</a>
+    <a href="#comboDeals">🥪 Combos</a>
+    <a href="#bogoDeals">🎁 Buy 1 Get 1</a>
+    <a href="#festiveDeals">🎉 Festive</a>
+    <a href="#couponDeals">🏷️ Coupon</a>
+    <a href="#deliveryDeals">🚚 Delivery</a>
+</nav>
+
+<section id="flashDeals" class="offer-section">
+    <h2>⚡ Flash Sale — 20% OFF</h2>
+    <p class="offer-intro">Limited-time savings on selected fresh vegetables.</p>
+    <div class="offer-grid">
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=400" alt="Fresh Tomatoes">
+            <h3>Fresh Tomatoes</h3>
+            <p><span class="old-price">₹40/kg</span><span class="new-price">₹32/kg</span></p>
+            <p class="saving">You save ₹8</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400" alt="Fresh Potatoes">
+            <h3>Fresh Potatoes</h3>
+            <p><span class="old-price">₹30/kg</span><span class="new-price">₹24/kg</span></p>
+            <p class="saving">You save ₹6</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=400" alt="Fresh Onions">
+            <h3>Fresh Onions</h3>
+            <p><span class="old-price">₹35/kg</span><span class="new-price">₹28/kg</span></p>
+            <p class="saving">You save ₹7</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+    </div>
+</section>
+
+<section id="comboDeals" class="offer-section">
+    <h2>🥪 Combo Offers — 10% OFF</h2>
+    <p class="offer-intro">Get bread and butter together for a special price.</p>
+    <div class="offer-grid">
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400" alt="Fresh Bread">
+            <h3>Fresh Bread</h3>
+            <p>₹40 / packet</p>
+        </div>
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=400" alt="Fresh Butter">
+            <h3>Fresh Butter</h3>
+            <p>₹55 / 500g</p>
+        </div>
+    </div>
+    <div class="offer-banner">
+        <h3>🥪 Bread + Butter Combo</h3>
+        <p><span class="old-price">₹95</span> <span class="new-price">₹85.50</span></p>
+        <p class="saving">Save ₹9.50 when both eligible products are in your cart!</p>
+        <a class="offer-link" href="products.html">Shop Combo</a>
+    </div>
+</section>
+
+<section id="bogoDeals" class="offer-section">
+    <h2>🎁 Buy 1 Get 1 FREE</h2>
+    <p class="offer-intro">Add two of the same eligible product to your cart. One is free!</p>
+    <div class="offer-grid">
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400" alt="Fresh Cookies">
+            <h3>Fresh Cookies</h3>
+            <p>₹80 / packet</p>
+            <p class="saving">2 packets for ₹80</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400" alt="Fresh Donuts">
+            <h3>Fresh Donuts</h3>
+            <p>₹50 / piece</p>
+            <p class="saving">2 pieces for ₹50</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+    </div>
+</section>
+
+<section id="festiveDeals" class="offer-section">
+    <h2>🎉 Festive Specials — 15% OFF</h2>
+    <p class="offer-intro">Celebrate special moments with delicious savings.</p>
+    <div class="offer-grid">
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" alt="Chocolate Cake">
+            <h3>Chocolate Cake</h3>
+            <p><span class="old-price">₹250</span><span class="new-price">₹212.50</span></p>
+            <p class="saving">You save ₹37.50</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+        <div class="offer-product">
+            <img src="https://images.unsplash.com/photo-1553279768-865429fa0078?w=400" alt="Sweet Mangoes">
+            <h3>Sweet Mangoes</h3>
+            <p><span class="old-price">₹100/kg</span><span class="new-price">₹85/kg</span></p>
+            <p class="saving">You save ₹15</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+        <div class="offer-product">
+            <img src="images/strawberry.jpg" alt="Fresh Strawberries">
+            <h3>Fresh Strawberries</h3>
+            <p><span class="old-price">₹150/kg</span><span class="new-price">₹127.50/kg</span></p>
+            <p class="saving">You save ₹22.50</p>
+            <a class="offer-link" href="products.html">Shop Now</a>
+        </div>
+    </div>
+</section>
+
+<section id="couponDeals" class="offer-section">
+    <h2>🏷️ Coupon Zone</h2>
+    <div class="offer-banner">
+        <h3>Use MARTO10 and save an extra 10%!</h3>
+        <p>Your coupon gives an additional 10% discount after eligible automatic offers.</p>
+        <p style="font-size:28px;font-weight:bold;letter-spacing:3px;">MARTO10</p>
+        <p>Enter this code in the coupon field at checkout.</p>
+        <a class="offer-link" href="products.html">Start Shopping</a>
+    </div>
+</section>
+
+<section id="deliveryDeals" class="offer-section">
+    <h2>🚚 Free Delivery</h2>
+    <div class="offer-banner">
+        <h3>Enjoy FREE Delivery on Orders Above ₹499!</h3>
+        <p>Fill your basket with fresh MARTO favourites and enjoy this delivery benefit.</p>
+        <a class="offer-link" href="products.html">Explore Products</a>
+    </div>
+</section>
+
+<p class="offer-note">*Offers apply only to eligible products. Discounts are calculated at checkout.</p>
+
+<script src="js/script.js"></script>
+</body>
+</html>

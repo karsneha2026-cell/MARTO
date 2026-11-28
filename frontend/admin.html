@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARTO | Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ADMIN HEADER -->
+    <header class="admin-header">
+        <a href="index.html" class="logo">MARTO<span>.</span></a>
+
+        <div class="admin-header-right">
+            <a href="index.html" class="admin-home-btn">🏠 Home</a>
+            <h3>Admin Panel</h3>
+        </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <main class="admin-dashboard">
+
+        <div class="admin-welcome">
+            <h1>Admin Dashboard 👋</h1>
+            <p>Manage your MARTO supermarket from one place.</p>
+        </div>
+
+        <!-- STATISTICS -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <span>📦</span>
+                <h3>Total Products</h3>
+                <h2 id="totalProducts">0</h2>
+            </div>
+
+            <div class="admin-stat-card">
+                <span>🛒</span>
+                <h3>Total Orders</h3>
+                <h2 id="totalOrders">0</h2>
+            </div>
+
+            <div class="admin-stat-card">
+                <span>👥</span>
+                <h3>Customers</h3>
+                <h2 id="totalCustomers">0</h2>
+            </div>
+
+            <div class="admin-stat-card">
+                <span>💰</span>
+                <h3>Total Sales</h3>
+                <h2 id="totalSales">₹0</h2>
+            </div>
+
+        </section>
+
+        <!-- MANAGEMENT OPTIONS -->
+        <section class="admin-management">
+
+            <h2>Management Center</h2>
+
+            <div class="admin-management-grid">
+
+                <div class="admin-management-card">
+                    <span>📦</span>
+                    <h3>Product Management</h3>
+                    <p>Add, edit and manage supermarket products.</p>
+                    <button onclick="showAdminSection('products')">
+                        Manage Products
+                    </button>
+                </div>
+
+                <div class="admin-management-card">
+                    <span>🥬</span>
+                    <h3>Category Management</h3>
+                    <p>Organize products into different categories.</p>
+                    <button onclick="showAdminSection('categories')">
+                        Manage Categories
+                    </button>
+                </div>
+
+                <div class="admin-management-card">
+                    <span>🛒</span>
+                    <h3>Order Management</h3>
+                    <p>View and manage customer orders.</p>
+                    <button onclick="showAdminSection('orders')">
+                        Manage Orders
+                    </button>
+                </div>
+<!-- USER MANAGEMENT -->
+<div class="admin-management-card">
+    <span>👥</span>
+    <h3>User Management</h3>
+    <p>View registered customers and manage user accounts.</p>
+    <button onclick="showAdminSection('users')">
+        Manage Users
+    </button>
+</div>
+                <div class="admin-management-card">
+                    <span>📊</span>
+                    <h3>Stock Management</h3>
+                    <p>Monitor available products and stock.</p>
+                    <button onclick="showAdminSection('stock')">
+                        Manage Stock
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MANAGEMENT CONTENT -->
+        <section class="admin-content" id="adminContent">
+            <h2>Welcome to MARTO Management Center 🌿</h2>
+            <p>Select a management option above to get started.</p>
+        </section>
+
+    </main>
+
+    <script src="js/admin.js"></script>
+
+</body>
+</html>

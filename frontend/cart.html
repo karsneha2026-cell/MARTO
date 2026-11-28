@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARTO | Shopping Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+   
+<!-- CART PAGE HEADER -->
+<header class="cart-header">
+    <nav class="cart-navbar">
+
+        <a href="index.html" class="logo">
+            MARTO<span>.</span>
+        </a>
+
+        <div class="cart-nav-actions">
+<button id="themeToggle" class="theme-toggle"
+                title="Change Theme">
+                🌙
+            </button>
+           <span class="cart-page-label">
+    🛒 MY CART
+</span>
+      
+<a href="products.html" class="cart-home-btn">
+    🛍️ Shopping
+</a>
+
+<a href="index.html" class="cart-home-btn">
+    🏠 Home
+</a> 
+
+        </div>
+
+    </nav>
+</header>
+ 
+
+    <section class="cart-section">
+        <h1>My Shopping Cart</h1>
+        <p>Review your items before checkout.</p>
+
+        <div id="cart-items"></div>
+
+        <div class="cart-summary">
+            <h2>Order Summary</h2>
+            <p>Total Items: <span id="total-items">0</span></p>
+            <h3>Total Amount: ₹<span id="total-price">0</span></h3>
+            <button id="checkout-btn" onclick="showCheckout()">
+    Proceed to Checkout →
+</button>
+        </div>
+
+
+<!-- CHECKOUT POPUP -->
+<div id="checkoutForm" class="checkout-overlay">
+
+    <div class="checkout-card">
+
+        <button type="button" class="checkout-close"
+            onclick="closeCheckout()">✕</button>
+
+        <div class="checkout-heading">
+            <span>🚚</span>
+            <h2>Complete Your Order</h2>
+            <p>Just a few details before your fresh delivery!</p>
+        </div>
+
+        
+<form id="orderForm">
+            <label>Full Name</label>
+            <input type="text" id="customerName"
+                placeholder="Enter your full name" required>
+
+            <label>Phone Number</label>
+            <input type="tel" id="customerPhone"
+                placeholder="Enter your 10-digit phone number"
+                pattern="[0-9]{10}" required>
+
+            <label>Delivery Address</label>
+            <textarea id="customerAddress"
+                placeholder="Enter your complete delivery address"
+                required></textarea>
+            <label>Coupon Code</label>
+<input
+    type="text"
+    id="couponCode"
+    placeholder="Enter coupon code (e.g. MARTO10)"
+    style="text-transform: uppercase;"
+>
+            <label>Payment Method</label>
+            <select id="paymentMethod" required>
+                <option value="">Select Payment Method</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="UPI">UPI</option>
+            </select>
+
+            <button type="submit" class="place-order-btn">
+                Place Order 💚
+            </button>
+
+        </form>
+    </div>
+
+<!-- ORDER SUCCESS SCREEN -->
+<div id="orderSuccess" class="order-success" style="display: none;">
+
+    <div class="success-check">✓</div>
+
+    <h2>Order Placed Successfully!</h2>
+
+    <p>Thank you for shopping with MARTO 💚</p>
+
+    <p class="return-message">
+    Your order is on its way to a happier shopping experience! 💚
+</p>
+
+</div>
+
+</div>
+
+
+    </section>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

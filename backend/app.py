@@ -1,16 +1,31 @@
 from flask import Flask, jsonify, request, g
 from flask_cors import CORS
-import sqlite3
+import psycopg
 import secrets
 import hashlib
+import time
 from functools import wraps
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
-from database import initialize_db, get_db_connection
 
+try:
+    from backend.database import (
+        initialize_db,
+        get_db_connection,
+        put_db_connection
+    )
+except ModuleNotFoundError:
+    from database import (
+        initialize_db,
+        get_db_connection,
+        put_db_connection
+    )
 app = Flask(__name__)
 CORS(app)
 initialize_db()
+
+
+
 # ADMIN AUTHENTICATION
 def admin_required(view_function):
     @wraps(view_function)
@@ -24,22 +39,30 @@ def admin_required(view_function):
         token = authorization.split(" ", 1)[1]
         token_hash = hashlib.sha256(token.encode()).hexdigest()
 
-        connection = get_db_connection()
+        connection = None
 
-        admin = connection.execute("""
-            SELECT users.id, users.name, users.email, users.role,
-                   auth_sessions.expires_at
-            FROM auth_sessions
-            JOIN users ON users.id = auth_sessions.user_id
-            WHERE auth_sessions.token_hash = ?
-        """, (token_hash,)).fetchone()
+        try:
+            connection = get_db_connection()
 
-        connection.close()
+            admin = connection.execute("""
+                SELECT users.id, users.name, users.email, users.role,
+                       auth_sessions.expires_at
+                FROM auth_sessions
+                JOIN users ON users.id = auth_sessions.user_id
+                WHERE auth_sessions.token_hash = %s
+            """, (token_hash,)).fetchone()
+
+        except psycopg.Error:
+            return jsonify({"error": "Unable to verify admin session"}), 500
+
+        finally:
+            if connection is not None:
+                put_db_connection(connection)
 
         if not admin:
             return jsonify({"error": "Invalid admin session!"}), 401
 
-        expires_at = datetime.fromisoformat(admin["expires_at"])
+        expires_at = admin["expires_at"]
 
         if expires_at <= datetime.now():
             return jsonify({"error": "Your session has expired. Please login again."}), 401
@@ -53,34 +76,6 @@ def admin_required(view_function):
 
     return decorated_function
 
-# MARTO LOGOUT
-@app.route("/api/logout", methods=["POST"])
-def logout_user():
-
-    authorization = request.headers.get("Authorization", "")
-
-    if not authorization.startswith("Bearer "):
-        return jsonify({"error": "Login token required!"}), 401
-
-    token = authorization.split(" ", 1)[1]
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
-
-    connection = get_db_connection()
-
-    result = connection.execute(
-        "DELETE FROM auth_sessions WHERE token_hash = ?",
-        (token_hash,)
-    )
-
-    connection.commit()
-    connection.close()
-
-    if result.rowcount == 0:
-        return jsonify({"error": "Invalid or expired session!"}), 401
-
-    return jsonify({
-        "message": "Logged out successfully!"
-    }), 200
 
 # CUSTOMER AUTHENTICATION
 def customer_required(view_function):
@@ -95,33 +90,43 @@ def customer_required(view_function):
         token = authorization.split(" ", 1)[1]
         token_hash = hashlib.sha256(token.encode()).hexdigest()
 
-        connection = get_db_connection()
+        connection = None
 
-        customer = connection.execute("""
-            SELECT users.id, users.name, users.email, users.role,
-                   auth_sessions.expires_at
-            FROM auth_sessions
-            JOIN users ON users.id = auth_sessions.user_id
-            WHERE auth_sessions.token_hash = ?
-        """, (token_hash,)).fetchone()
+        try:
+            connection = get_db_connection()
 
-        connection.close()
+            customer = connection.execute("""
+                SELECT users.id, users.name, users.email, users.role,
+                       auth_sessions.expires_at
+                FROM auth_sessions
+                JOIN users ON users.id = auth_sessions.user_id
+                WHERE auth_sessions.token_hash = %s
+            """, (token_hash,)).fetchone()
+
+        except psycopg.Error:
+            return jsonify({"error": "Unable to verify customer session"}), 500
+
+        finally:
+            if connection is not None:
+                put_db_connection(connection)
 
         if not customer:
             return jsonify({"error": "Invalid customer session!"}), 401
 
-        expires_at = datetime.fromisoformat(customer["expires_at"])
+        expires_at = customer["expires_at"]
 
         if expires_at <= datetime.now():
             return jsonify({"error": "Session expired. Please login again."}), 401
 
         if customer["role"] not in ("customer", "admin"):
             return jsonify({"error": "Login required!"}), 403
+
         g.customer_user = customer
 
         return view_function(*args, **kwargs)
 
     return decorated_function
+
 
 @app.route("/")
 def home():
@@ -129,23 +134,32 @@ def home():
         "message": "Welcome to MARTO Backend!",
         "status": "Running successfully"
     })
+
+
 # CATEGORY MANAGEMENT API
 
-# Get all categories
 @app.route("/api/categories", methods=["GET"])
 def get_categories():
-    connection = get_db_connection()
+    connection = None
 
-    categories = connection.execute(
-        "SELECT * FROM categories ORDER BY id DESC"
-    ).fetchall()
+    try:
+        connection = get_db_connection()
 
-    connection.close()
+        categories = connection.execute(
+            "SELECT * FROM categories ORDER BY id DESC"
+        ).fetchall()
 
-    return jsonify([dict(category) for category in categories])
+        return jsonify([dict(category) for category in categories])
+
+    except psycopg.Error:
+        return jsonify({"error": "Unable to fetch categories"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
 
 
-# Add a new category
+
 @app.route("/api/categories", methods=["POST"])
 @admin_required
 def add_category():
@@ -156,23 +170,36 @@ def add_category():
     if not name:
         return jsonify({"error": "Category name is required"}), 400
 
-    connection = get_db_connection()
+    connection = None
 
     try:
+        connection = get_db_connection()
+
         connection.execute(
-            "INSERT INTO categories (name) VALUES (?)",
+            "INSERT INTO categories (name) VALUES (%s)",
             (name,)
         )
         connection.commit()
 
         return jsonify({"message": "Category added successfully!"}), 201
 
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
+        if connection is not None:
+            connection.rollback()
+
         return jsonify({"error": "Category already exists"}), 409
 
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Unable to add category"}), 500
+
     finally:
-        connection.close()
-        # Update a category
+        if connection is not None:
+            put_db_connection(connection)
+
+
 @app.route("/api/categories/<int:category_id>", methods=["PUT"])
 @admin_required
 def update_category(category_id):
@@ -182,11 +209,13 @@ def update_category(category_id):
     if not name:
         return jsonify({"error": "Category name is required"}), 400
 
-    connection = get_db_connection()
+    connection = None
 
     try:
+        connection = get_db_connection()
+
         result = connection.execute(
-            "UPDATE categories SET name = ? WHERE id = ?",
+            "UPDATE categories SET name = %s WHERE id = %s",
             (name, category_id)
         )
 
@@ -197,171 +226,84 @@ def update_category(category_id):
 
         return jsonify({"message": "Category updated successfully!"})
 
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
+        if connection is not None:
+            connection.rollback()
+
         return jsonify({"error": "Category already exists"}), 409
 
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Unable to update category"}), 500
+
     finally:
-        connection.close()
+        if connection is not None:
+            put_db_connection(connection)
 
 
-# Delete a category
+
 @app.route("/api/categories/<int:category_id>", methods=["DELETE"])
 @admin_required
 def delete_category(category_id):
-    connection = get_db_connection()
+    connection = None
 
-    result = connection.execute(
-        "DELETE FROM categories WHERE id = ?",
-        (category_id,)
-    )
+    try:
+        connection = get_db_connection()
 
-    connection.commit()
-    connection.close()
+        result = connection.execute(
+            "DELETE FROM categories WHERE id = %s",
+            (category_id,)
+        )
 
-    if result.rowcount == 0:
-        return jsonify({"error": "Category not found"}), 404
+        connection.commit()
 
-    return jsonify({"message": "Category deleted successfully!"})
+        if result.rowcount == 0:
+            return jsonify({"error": "Category not found"}), 404
+
+        return jsonify({"message": "Category deleted successfully!"})
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Unable to delete category"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+
+# PRODUCT MANAGEMENT API
+
+
 @app.route("/api/products", methods=["GET"])
 def get_products():
-    from database import get_db_connection
-
-    connection = get_db_connection()
-    products = connection.execute(
-        "SELECT * FROM products"
-    ).fetchall()
-    connection.close()
-    return jsonify([dict(product) for product in products])
-
-# Add a new product
-@app.route("/api/products", methods=["POST"])
-@admin_required
-def add_product():
-    data = request.get_json()
-
-    required_fields = ["name", "category", "price", "stock"]
-
-    if not data or not all(field in data for field in required_fields):
-        return jsonify({"error": "All product fields are required"}), 400
+    connection = None
 
     try:
-        price = float(data["price"])
-        stock = int(data["stock"])
-
-        if price < 0 or stock < 0:
-            return jsonify({"error": "Price and stock cannot be negative"}), 400
-
         connection = get_db_connection()
 
-        cursor = connection.execute(
-            """INSERT INTO products (name, category, price, stock, image)
-               VALUES (?, ?, ?, ?, ?)""",
-            (
-                data["name"],
-                data["category"],
-                price,
-                stock,
-                data.get("image", "")
-            )
-        )
+        products = connection.execute(
+            "SELECT * FROM products"
+        ).fetchall()
 
-        connection.commit()
-        product_id = cursor.lastrowid
-        connection.close()
+        return jsonify([dict(product) for product in products])
 
-        return jsonify({
-            "message": "Product added successfully!",
-            "product_id": product_id
-        }), 201
+    except psycopg.Error:
+        return jsonify({"error": "Unable to fetch products"}), 500
 
-    except (ValueError, TypeError):
-        return jsonify({"error": "Invalid price or stock value"}), 400
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
 
-@app.route("/api/products/<int:product_id>", methods=["GET"])
-def get_product(product_id):
-    connection = get_db_connection()
-        
-    product = connection.execute(
-        "SELECT * FROM products WHERE id = ?",
-        (product_id,)
-    ).fetchone()
 
-    connection.close()
+# USER REGISTRATION
 
-    if product is None:
-        return jsonify({"error": "Product not found"}), 404
 
-    return jsonify(dict(product))
-@app.route("/api/products/<int:product_id>", methods=["PUT"])
-@admin_required
-def update_product(product_id):
-    data = request.get_json()
+# USER REGISTRATION
 
-    required_fields = ["name", "category", "price", "stock"]
-
-    if not data or not all(field in data for field in required_fields):
-        return jsonify({"error": "All product fields are required"}), 400
-
-    try:
-        price = float(data["price"])
-        stock = int(data["stock"])
-
-        if price < 0 or stock < 0:
-            return jsonify({"error": "Price and stock cannot be negative"}), 400
-
-        connection = get_db_connection()
-        existing_product = connection.execute(
-            "SELECT id FROM products WHERE LOWER(TRIM(name)) = LOWER(TRIM(?))",
-            (data["name"],)
-        ).fetchone()
-
-        if existing_product:
-            connection.close()
-            return jsonify({
-                "error": "This product already exists. Please edit the existing product instead."
-            }), 409
-        cursor = connection.execute(
-            """UPDATE products
-               SET name = ?, category = ?, price = ?, stock = ?, image = ?
-               WHERE id = ?""",
-            (
-                data["name"],
-                data["category"],
-                price,
-                stock,
-                data.get("image", ""),
-                product_id
-            )
-        )
-
-        connection.commit()
-        connection.close()
-
-        if cursor.rowcount == 0:
-            return jsonify({"error": "Product not found"}), 404
-
-        return jsonify({"message": "Product updated successfully!"})
-
-    except (ValueError, TypeError):
-        return jsonify({"error": "Invalid price or stock value"}), 400
-
-@app.route("/api/products/<int:product_id>", methods=["DELETE"])
-@admin_required
-def delete_product(product_id):
-    connection = get_db_connection()
-
-    cursor = connection.execute(
-        "DELETE FROM products WHERE id = ?",
-        (product_id,)
-    )
-
-    connection.commit()
-    connection.close()
-
-    if cursor.rowcount == 0:
-        return jsonify({"error": "Product not found"}), 404
-
-    return jsonify({"message": "Product deleted successfully!"})  
 @app.route("/api/register", methods=["POST"])
 def register_user():
     data = request.get_json()
@@ -371,22 +313,42 @@ def register_user():
 
     password_hash = generate_password_hash(data["password"])
 
-    connection = get_db_connection()
+    connection = None
 
     try:
+        connection = get_db_connection()
+
         connection.execute(
-          "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
-(data["name"], data["email"], password_hash, "customer") 
+            """INSERT INTO users (name, email, password_hash, role)
+               VALUES (%s, %s, %s, %s)""",
+            (data["name"], data["email"], password_hash, "customer")
         )
 
         connection.commit()
 
         return jsonify({"message": "Registration successful!"}), 201
 
-    except Exception:
-        return jsonify({"error": "Email already exists or registration failed"}), 400
+    except psycopg.IntegrityError:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Email already exists"}), 400
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Registration failed"}), 500
+
     finally:
-        connection.close()
+        if connection is not None:
+            put_db_connection(connection)
+
+# FORGOT PASSWORD
+
+
+# FORGOT PASSWORD
+
 @app.route("/api/forgot-password", methods=["POST"])
 def forgot_password():
     data = request.get_json()
@@ -395,34 +357,48 @@ def forgot_password():
     if not email:
         return jsonify({"message": "Email is required"}), 400
 
-    connection = get_db_connection()
-    cursor = connection.cursor()
+    connection = None
 
-    cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
-    user = cursor.fetchone()
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
 
-    if user:
-        token = secrets.token_urlsafe(32)
-        expires_at = datetime.now() + timedelta(minutes=15)
+        cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
+        user = cursor.fetchone()
 
-        cursor.execute("""
-            UPDATE password_reset_tokens
-            SET used = 1
-            WHERE user_id = ?
-        """, (user["id"],))
+        if user:
+            token = secrets.token_urlsafe(32)
+            expires_at = datetime.now() + timedelta(minutes=15)
 
-        cursor.execute("""
-            INSERT INTO password_reset_tokens
-            (user_id, token, expires_at)
-            VALUES (?, ?, ?)
-        """, (user["id"], token, expires_at))
+            cursor.execute("""
+                UPDATE password_reset_tokens
+                SET used = 1
+                WHERE user_id = %s
+            """, (user["id"],))
 
-    connection.commit()
-    connection.close()
+            cursor.execute("""
+                INSERT INTO password_reset_tokens
+                (user_id, token, expires_at)
+                VALUES (%s, %s, %s)
+            """, (user["id"], token, expires_at))
 
-    return jsonify({
-        "message": "If the email is registered, password reset instructions will be sent."
-    }), 200
+        connection.commit()
+
+        return jsonify({
+            "message": "If the email is registered, password reset instructions will be sent."
+        }), 200
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Unable to process password reset"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+
 @app.route("/api/simple-reset-password", methods=["POST"])
 def simple_reset_password():
     data = request.get_json()
@@ -436,27 +412,40 @@ def simple_reset_password():
     if len(new_password) < 8:
         return jsonify({"message": "Password must be at least 8 characters"}), 400
 
-    connection = get_db_connection()
-    cursor = connection.cursor()
+    connection = None
 
-    cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
-    user = cursor.fetchone()
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
 
-    if not user:
-        connection.close()
-        return jsonify({"message": "Email address not found"}), 404
+        cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
+        user = cursor.fetchone()
 
-    password_hash = generate_password_hash(new_password)
+        if not user:
+            return jsonify({"message": "Email address not found"}), 404
 
-    cursor.execute(
-        "UPDATE users SET password_hash = ? WHERE id = ?",
-        (password_hash, user["id"])
-    )
+        password_hash = generate_password_hash(new_password)
 
-    connection.commit()
-    connection.close()
+        cursor.execute(
+            "UPDATE users SET password_hash = %s WHERE id = %s",
+            (password_hash, user["id"])
+        )
 
-    return jsonify({"message": "Password updated successfully!"}), 200    
+        connection.commit()
+
+        return jsonify({"message": "Password updated successfully!"}), 200
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"message": "Unable to update password"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+
 @app.route("/api/reset-password", methods=["POST"])
 def reset_password():
     data = request.get_json()
@@ -470,36 +459,51 @@ def reset_password():
     if len(new_password) < 8:
         return jsonify({"message": "Password must be at least 8 characters"}), 400
 
-    connection = get_db_connection()
-    cursor = connection.cursor()
+    connection = None
 
-    cursor.execute("""
-        SELECT user_id FROM password_reset_tokens
-        WHERE token = ? AND used = 0 AND expires_at > ?
-    """, (token, datetime.now()))
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
 
-    reset_record = cursor.fetchone()
+        cursor.execute("""
+            SELECT user_id FROM password_reset_tokens
+            WHERE token = %s AND used = 0 AND expires_at > %s
+        """, (token, datetime.now()))
 
-    if not reset_record:
-        connection.close()
-        return jsonify({"message": "Invalid or expired reset token"}), 400
+        reset_record = cursor.fetchone()
 
-    password_hash = generate_password_hash(new_password)
+        if not reset_record:
+            return jsonify({"message": "Invalid or expired reset token"}), 400
 
-    cursor.execute("""
-        UPDATE users SET password_hash = ?
-        WHERE id = ?
-    """, (password_hash, reset_record["user_id"]))
+        password_hash = generate_password_hash(new_password)
 
-    cursor.execute("""
-        UPDATE password_reset_tokens SET used = 1
-        WHERE token = ?
-    """, (token,))
+        cursor.execute("""
+            UPDATE users SET password_hash = %s
+            WHERE id = %s
+        """, (password_hash, reset_record["user_id"]))
 
-    connection.commit()
-    connection.close()
+        cursor.execute("""
+            UPDATE password_reset_tokens SET used = 1
+            WHERE token = %s
+        """, (token,))
 
-    return jsonify({"message": "Password reset successfully"}), 200   
+        connection.commit()
+
+        return jsonify({"message": "Password reset successfully"}), 200
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"message": "Unable to reset password"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+
+# LOGIN
+
 @app.route("/api/login", methods=["POST"])
 def login_user():
     data = request.get_json()
@@ -507,58 +511,212 @@ def login_user():
     if not data or not data.get("email") or not data.get("password"):
         return jsonify({"error": "Email and password are required"}), 400
 
-    connection = get_db_connection()
+    connection = None
 
-    user = connection.execute(
-        "SELECT * FROM users WHERE email = ?",
-        (data["email"],)
-    ).fetchone()
+    try:
+        start_time = time.perf_counter()
+        connection = get_db_connection()
+        print("Database connection time:", time.perf_counter() - start_time)
 
-    if user is None or not check_password_hash(
-        user["password_hash"], data["password"]
-    ):
-        connection.close()
-        return jsonify({"error": "Invalid email or password"}), 401
+        query_start = time.perf_counter()
 
-    # Generate a secure login token
-    token = secrets.token_urlsafe(32)
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
+        user = connection.execute(
+            "SELECT * FROM users WHERE email = %s",
+            (data["email"],)
+        ).fetchone()
 
-    # Set session expiry to 8 hours
-    expires_at = datetime.now() + timedelta(hours=8)
+        print("User query time:", time.perf_counter() - query_start)
 
-    connection.execute("""
-        INSERT INTO auth_sessions (user_id, token_hash, expires_at)
-        VALUES (?, ?, ?)
-    """, (user["id"], token_hash, expires_at.isoformat()))
+        password_start = time.perf_counter()
 
-    connection.commit()
-    connection.close()
+        password_valid = (
+            user is not None and check_password_hash(
+                user["password_hash"], data["password"]
+            )
+        )
 
-    return jsonify({
-        "message": "Login successful!",
-        "token": token,
-        "user": {
-            "id": user["id"],
-            "name": user["name"],
-            "email": user["email"],
-            "role": user["role"]
-        }
-    }), 200
-    # USER MANAGEMENT API
+        print("Password verification time:", time.perf_counter() - password_start)
+
+        if not password_valid:
+            return jsonify({"error": "Invalid email or password"}), 401
+
+        token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+        expires_at = datetime.now() + timedelta(hours=8)
+
+        session_start = time.perf_counter()
+
+        connection.execute("""
+            INSERT INTO auth_sessions (user_id, token_hash, expires_at)
+            VALUES (%s, %s, %s)
+        """, (user["id"], token_hash, expires_at))
+
+        connection.commit()
+
+        print("Session save time:", time.perf_counter() - session_start)
+
+        return jsonify({
+            "message": "Login successful!",
+            "token": token,
+            "user": {
+                "id": user["id"],
+                "name": user["name"],
+                "email": user["email"],
+                "role": user["role"]
+            }
+        }), 200
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Unable to login"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+@app.route("/api/products/<int:product_id>", methods=["PUT"])
+@admin_required
+def update_product(product_id):
+    data = request.get_json()
+
+    required_fields = ["name", "category", "price", "stock"]
+
+    if not data or not all(field in data for field in required_fields):
+        return jsonify({"error": "All product fields are required"}), 400
+
+    connection = None
+
+    try:
+        price = float(data["price"])
+        stock = int(data["stock"])
+
+        if price < 0 or stock < 0:
+            return jsonify({
+                "error": "Price and stock cannot be negative"
+            }), 400
+
+        connection = get_db_connection()
+
+        existing_product = connection.execute(
+            """
+            SELECT id FROM products
+            WHERE LOWER(TRIM(name)) = LOWER(TRIM(%s))
+            AND id <> %s
+            """,
+            (data["name"], product_id)
+        ).fetchone()
+
+        if existing_product:
+            return jsonify({
+                "error": "This product already exists. Please edit the existing product instead."
+            }), 409
+
+        cursor = connection.execute(
+            """
+            UPDATE products
+            SET name = %s,
+                category = %s,
+                price = %s,
+                stock = %s,
+                image = %s
+            WHERE id = %s
+            """,
+            (
+                data["name"],
+                data["category"],
+                price,
+                stock,
+                data.get("image", ""),
+                product_id
+            )
+        )
+
+        connection.commit()
+
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Product not found"}), 404
+
+        return jsonify({
+            "message": "Product updated successfully!"
+        }), 200
+
+    except (ValueError, TypeError):
+        return jsonify({
+            "error": "Invalid price or stock value"
+        }), 400
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({
+            "error": "Unable to update product"
+        }), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+# USER MANAGEMENT API
+
 
 @app.route("/api/users", methods=["GET"])
 @admin_required
 def get_users():
-    connection = get_db_connection()
+    connection = None
 
-    users = connection.execute(
-        "SELECT id, name, email FROM users ORDER BY id DESC"
-    ).fetchall()
+    try:
+        connection = get_db_connection()
 
-    connection.close()
+        users = connection.execute(
+            "SELECT id, name, email FROM users ORDER BY id DESC"
+        ).fetchall()
 
-    return jsonify([dict(user) for user in users])
+        return jsonify([dict(user) for user in users])
+
+    except psycopg.Error:
+        return jsonify({"error": "Unable to fetch users"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+
+@app.route("/api/products/<int:product_id>", methods=["DELETE"])
+@admin_required
+def delete_product(product_id):
+    connection = None
+
+    try:
+        connection = get_db_connection()
+
+        cursor = connection.execute(
+            "DELETE FROM products WHERE id = %s",
+            (product_id,)
+        )
+
+        connection.commit()
+
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Product not found"}), 404
+
+        return jsonify({"message": "Product deleted successfully!"})
+
+    except psycopg.Error:
+        if connection is not None:
+            connection.rollback()
+
+        return jsonify({"error": "Unable to delete product"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+# ORDER MANAGEMENT API
+
 
 @app.route("/api/orders", methods=["POST"])
 @customer_required
@@ -576,8 +734,6 @@ def place_order():
     connection = get_db_connection()
 
     try:
-        connection.execute("BEGIN IMMEDIATE")
-
         # Validate and combine duplicate product entries
         quantities = {}
 
@@ -625,7 +781,7 @@ def place_order():
         # Check products and stock using database prices
         for product_id, quantity in quantities.items():
             product = connection.execute(
-                "SELECT * FROM products WHERE id = ?",
+                "SELECT * FROM products WHERE id = %s FOR UPDATE",
                 (product_id,)
             ).fetchone()
 
@@ -724,7 +880,8 @@ def place_order():
             INSERT INTO orders
             (user_id, customer_name, total_price,
              subtotal_price, discount_amount, coupon_code)
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (
                 g.customer_user["id"],
@@ -736,7 +893,7 @@ def place_order():
             )
         )
 
-        order_id = cursor.lastrowid
+        order_id = cursor.fetchone()["id"]
 
         # Save discounted item prices and update stock
         for line in order_lines:
@@ -748,7 +905,7 @@ def place_order():
                 """
                 INSERT INTO order_items
                 (order_id, product_id, quantity, price)
-                VALUES (?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s)
                 """,
                 (
                     order_id,
@@ -759,7 +916,7 @@ def place_order():
             )
 
             connection.execute(
-                "UPDATE products SET stock = stock - ? WHERE id = ?",
+                "UPDATE products SET stock = stock - %s WHERE id = %s",
                 (line["quantity"], line["product_id"])
             )
 
@@ -778,109 +935,155 @@ def place_order():
         connection.rollback()
         return jsonify({"error": str(error)}), 400
 
-    except sqlite3.Error:
+    except psycopg.Error:
         connection.rollback()
         return jsonify({"error": "Unable to place order"}), 500
 
     finally:
-        connection.close()
+        if connection is not None:
+            put_db_connection(connection)
+
 
 @app.route("/api/orders", methods=["GET"])
 @admin_required
 def get_orders():
-    connection = get_db_connection()
+    connection = None
 
-    orders = connection.execute(
-        "SELECT * FROM orders ORDER BY created_at DESC"
-    ).fetchall()
+    try:
+        connection = get_db_connection()
 
-    connection.close()
+        orders = connection.execute(
+            "SELECT * FROM orders ORDER BY created_at DESC"
+        ).fetchall()
 
-    return jsonify([dict(order) for order in orders])
- # Get orders belonging to the logged-in customer
+        return jsonify([dict(order) for order in orders])
+
+    except psycopg.Error:
+        return jsonify({"error": "Unable to fetch orders"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+# GET ORDERS BELONGING TO THE LOGGED-IN CUSTOMER
+
+
 @app.route("/api/my-orders", methods=["GET"])
 @customer_required
 def get_my_orders():
-    connection = get_db_connection()
+    connection = None
 
-    orders = connection.execute(
-        "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC",
-        (g.customer_user["id"],)
-    ).fetchall()
+    try:
+        connection = get_db_connection()
 
-    my_orders = []
+        orders = connection.execute(
+            "SELECT * FROM orders WHERE user_id = %s ORDER BY created_at DESC",
+            (g.customer_user["id"],)
+        ).fetchall()
 
-    for order in orders:
+        my_orders = []
+
+        for order in orders:
+            items = connection.execute("""
+                SELECT order_items.*, products.name AS product_name
+                FROM order_items
+                JOIN products ON order_items.product_id = products.id
+                WHERE order_items.order_id = %s
+            """, (order["id"],)).fetchall()
+
+            my_orders.append({
+                "order": dict(order),
+                "items": [dict(item) for item in items]
+            })
+
+        return jsonify(my_orders)
+
+    except psycopg.Error:
+        return jsonify({"error": "Unable to fetch your orders"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+
+
+@app.route("/api/orders/<int:order_id>", methods=["GET"])
+@admin_required
+def get_order_details(order_id):
+    connection = None
+
+    try:
+        connection = get_db_connection()
+
+        order = connection.execute(
+            "SELECT * FROM orders WHERE id = %s",
+            (order_id,)
+        ).fetchone()
+
+        if order is None:
+            return jsonify({"error": "Order not found"}), 404
+
         items = connection.execute("""
             SELECT order_items.*, products.name AS product_name
             FROM order_items
             JOIN products ON order_items.product_id = products.id
-            WHERE order_items.order_id = ?
-        """, (order["id"],)).fetchall()
+            WHERE order_items.order_id = %s
+        """, (order_id,)).fetchall()
 
-        my_orders.append({
+        return jsonify({
             "order": dict(order),
             "items": [dict(item) for item in items]
         })
 
-    connection.close()
+    except psycopg.Error:
+        return jsonify({"error": "Unable to fetch order details"}), 500
 
-    return jsonify(my_orders)   
-@app.route("/api/orders/<int:order_id>", methods=["GET"])
-@admin_required
-def get_order_details(order_id):
-    connection = get_db_connection()
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
 
-    order = connection.execute(
-        "SELECT * FROM orders WHERE id = ?",
-        (order_id,)
-    ).fetchone()
 
-    if order is None:
-        connection.close()
-        return jsonify({"error": "Order not found"}), 404
+# ADMIN DASHBOARD STATS
 
-    items = connection.execute("""
-        SELECT order_items.*, products.name AS product_name
-        FROM order_items
-        JOIN products ON order_items.product_id = products.id
-        WHERE order_items.order_id = ?
-    """, (order_id,)).fetchall()
 
-    connection.close()
-
-    return jsonify({
-        "order": dict(order),
-        "items": [dict(item) for item in items]
-    })
 @app.route("/api/admin/stats", methods=["GET"])
 @admin_required
 def get_admin_stats():
-    connection = get_db_connection()
+    connection = None
 
-    total_products = connection.execute(
-        "SELECT COUNT(*) FROM products"
-    ).fetchone()[0]
+    try:
+        connection = get_db_connection()
 
-    total_customers = connection.execute(
-        "SELECT COUNT(*) FROM users"
-    ).fetchone()[0]
+        total_products = connection.execute(
+            "SELECT COUNT(*) AS total FROM products"
+        ).fetchone()["total"]
 
-    total_orders = connection.execute(
-        "SELECT COUNT(*) FROM orders"
-    ).fetchone()[0]
+        total_customers = connection.execute(
+            "SELECT COUNT(*) AS total FROM users"
+        ).fetchone()["total"]
 
-    total_revenue = connection.execute(
-        "SELECT COALESCE(SUM(total_price), 0) FROM orders"
-    ).fetchone()[0]
+        total_orders = connection.execute(
+            "SELECT COUNT(*) AS total FROM orders"
+        ).fetchone()["total"]
 
-    connection.close()
+        total_revenue = connection.execute(
+            "SELECT COALESCE(SUM(total_price), 0) AS total FROM orders"
+        ).fetchone()["total"]
 
-    return jsonify({
-        "total_products": total_products,
-        "total_customers": total_customers,
-        "total_orders": total_orders,
-        "total_revenue": total_revenue
-    })
+        return jsonify({
+            "total_products": total_products,
+            "total_customers": total_customers,
+            "total_orders": total_orders,
+            "total_revenue": total_revenue
+        })
+
+    except psycopg.Error:
+        return jsonify({"error": "Unable to fetch admin statistics"}), 500
+
+    finally:
+        if connection is not None:
+            put_db_connection(connection)
+
+
 if __name__ == "__main__":
     app.run(debug=True)

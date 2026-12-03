@@ -1,4 +1,5 @@
 Flask
 Flask-Cors
 gunicorn
-psycopg[binary]
+psycopg[binary,pool]
+python-dotenv

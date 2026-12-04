@@ -16,7 +16,7 @@ async function loadMyOrders() {
     }
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/api/my-orders", {
+        const response = await fetch("https://marto-tc7o.onrender.com/api/my-orders", {
             method: "GET",
             headers: {
                 "Authorization": `Bearer ${token}`

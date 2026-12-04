@@ -281,7 +281,7 @@ if (orderForm) {
             placeOrderButton.textContent = "Placing Order...";
 
             // Get products and their database IDs
-            const productsResponse = await fetch("http://127.0.0.1:5000/api/products");
+            const productsResponse = await fetch("https://marto-tc7o.onrender.com/api/products");
 
             if (!productsResponse.ok) {
                 throw new Error("Unable to load products.");
@@ -317,7 +317,7 @@ if (orderForm) {
             });
 
             // Send order to backend
-            const response = await fetch("http://127.0.0.1:5000/api/orders", {
+            const response = await fetch("https://marto-tc7o.onrender.com/api/orders", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -392,7 +392,7 @@ async function logoutUser() {
 
     try {
         if (token) {
-            await fetch("http://127.0.0.1:5000/api/logout", {
+            await fetch("https://marto-tc7o.onrender.com/api/logout", {
                 method: "POST",
                 headers: {
                     "Authorization": "Bearer " + token

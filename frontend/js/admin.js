@@ -182,7 +182,7 @@ if (section === "users") {
 
 async function loadAdminStats() {
     try {
-        const response = await adminFetch("http://127.0.0.1:5000/api/admin/stats");
+        const response = await adminFetch("https://marto-tc7o.onrender.com/api/admin/stats");
 
         if (!response.ok) {
             throw new Error("Unable to load dashboard statistics");
@@ -217,7 +217,7 @@ async function loadCategories() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:5000/api/categories"
+            "https://marto-tc7o.onrender.com/api/categories"
         );
 
         const categories = await response.json();
@@ -260,7 +260,7 @@ async function addCategory() {
     }
 
     try {
-        const response = await adminFetch("http://127.0.0.1:5000/api/categories", {
+        const response = await adminFetch("https://marto-tc7o.onrender.com/api/categories", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -300,7 +300,7 @@ async function editCategory(id, oldName) {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/categories/${id}`,
+            `https://marto-tc7o.onrender.com/api/categories/${id}`,
             {
                 method: "PUT",
                 headers: {
@@ -339,7 +339,7 @@ async function deleteCategory(id) {
 
     try {
         const response = await adminFetch(
-            `http://127.0.0.1:5000/api/categories/${id}`,
+            `https://marto-tc7o.onrender.com/api/categories/${id}`,
             {
                 method: "DELETE"
             }
@@ -367,7 +367,7 @@ async function loadProductCategories() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:5000/api/categories"
+            "https://marto-tc7o.onrender.com/api/categories"
         );
 
         if (!response.ok) {
@@ -414,7 +414,7 @@ async function addProduct() {
 
     try {
         const response = await adminFetch(
-            "http://127.0.0.1:5000/api/products",
+            "https://marto-tc7o.onrender.com/api/products",
             {
                 method: "POST",
                 headers: {
@@ -460,7 +460,7 @@ async function loadProducts() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:5000/api/products"
+            "https://marto-tc7o.onrender.com/api/products"
         );
 
         if (!response.ok) {
@@ -513,7 +513,7 @@ async function loadProducts() {
 async function editProduct(id) {
     try {
         const response = await adminFetch(
-            `http://127.0.0.1:5000/api/products/${id}`
+            `https://marto-tc7o.onrender.com/api/products/${id}`
         );
 
         if (!response.ok) {
@@ -544,7 +544,7 @@ async function editProduct(id) {
         }
 
         const updateResponse = await adminFetch(
-            `http://127.0.0.1:5000/api/products/${id}`,
+            `https://marto-tc7o.onrender.com/api/products/${id}`,
             {
                 method: "PUT",
                 headers: {
@@ -589,7 +589,7 @@ async function deleteProduct(id) {
 
     try {
         const response = await adminFetch(
-            `http://127.0.0.1:5000/api/products/${id}`,
+            `https://marto-tc7o.onrender.com/api/products/${id}`,
             {
                 method: "DELETE"
             }
@@ -617,7 +617,7 @@ async function loadOrders() {
 
     try {
         const response = await adminFetch(
-            "http://127.0.0.1:5000/api/orders"
+            "https://marto-tc7o.onrender.com/api/orders"
         );
 
         if (!response.ok) {
@@ -658,7 +658,7 @@ async function loadOrders() {
 async function viewOrderDetails(orderId) {
     try {
         const response = await adminFetch(
-            `http://127.0.0.1:5000/api/orders/${orderId}`
+            `https://marto-tc7o.onrender.com/api/orders/${orderId}`
         );
 
         if (!response.ok) {
@@ -696,7 +696,7 @@ async function loadUsers() {
 
     try {
         const response = await adminFetch(
-            "http://127.0.0.1:5000/api/users"
+            "https://marto-tc7o.onrender.com/api/users"
         );
 
         if (!response.ok) {
@@ -730,7 +730,7 @@ async function loadStock() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:5000/api/products"
+            "https://marto-tc7o.onrender.com/api/products"
         );
 
         if (!response.ok) {
@@ -773,7 +773,7 @@ async function loadStock() {
 async function updateProductStock(id) {
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/products/${id}`
+            `https://marto-tc7o.onrender.com/api/products/${id}`
         );
 
         if (!response.ok) {
@@ -799,7 +799,7 @@ async function updateProductStock(id) {
         }
 
         const updateResponse = await adminFetch(
-            `http://127.0.0.1:5000/api/products/${id}`,
+            `https://marto-tc7o.onrender.com/api/products/${id}`,
             {
                 method: "PUT",
                 headers: {

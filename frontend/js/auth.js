@@ -74,7 +74,7 @@ loginForm.addEventListener("submit", async function(event) {
     if (!loginForm.checkValidity()) return;
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/api/login", {
+        const response = await fetch("https://marto-tc7o.onrender.com/api/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -122,7 +122,7 @@ signupForm.addEventListener("submit", async function(event) {
 
     if (signupForm.checkValidity()) {
         try {
-            const response = await fetch("http://127.0.0.1:5000/api/register", {
+            const response = await fetch("https://marto-tc7o.onrender.com/api/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -173,7 +173,7 @@ function forgotPassword(event) {
         return;
     }
 
-    fetch("http://127.0.0.1:5000/api/simple-reset-password", {
+    fetch("https://marto-tc7o.onrender.com/api/simple-reset-password", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
